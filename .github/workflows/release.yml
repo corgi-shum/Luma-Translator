@@ -1,0 +1,357 @@
+name: Release
+
+"on":
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "$GITHUB_REF_NAME" == "v$VERSION" ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            printf 'Invalid release tag: %s\n' "$GITHUB_REF_NAME" >&2
+            exit 1
+          }
+          printf 'version=%s\n' "$VERSION" >>"$GITHUB_OUTPUT"
+
+      - name: Check release configuration
+        env:
+          SPARKLE_FEED_URL: ${{ vars.SPARKLE_FEED_URL }}
+          SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+          SPARKLE_PAGES_BASE_URL: ${{ vars.SPARKLE_PAGES_BASE_URL }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$SPARKLE_FEED_URL" ]] || { echo "SPARKLE_FEED_URL is not configured" >&2; exit 1; }
+          [[ "$SPARKLE_FEED_URL" == https://* ]] || { echo "SPARKLE_FEED_URL must use HTTPS" >&2; exit 1; }
+          [[ -n "$SPARKLE_PUBLIC_ED_KEY" ]] || { echo "SPARKLE_PUBLIC_ED_KEY is not configured" >&2; exit 1; }
+          [[ -n "$SPARKLE_PAGES_BASE_URL" ]] || { echo "SPARKLE_PAGES_BASE_URL is not configured" >&2; exit 1; }
+          [[ "$SPARKLE_PAGES_BASE_URL" == https://* ]] || { echo "SPARKLE_PAGES_BASE_URL must use HTTPS" >&2; exit 1; }
+          [[ -n "$SPARKLE_PRIVATE_KEY" ]] || { echo "SPARKLE_PRIVATE_KEY is not configured" >&2; exit 1; }
+          unset SPARKLE_PRIVATE_KEY
+          [[ -f "docs/releases/$VERSION.md" ]] || {
+            printf 'Missing release notes: docs/releases/%s.md\n' "$VERSION" >&2
+            exit 1
+          }
+
+      - name: Run Swift tests
+        run: swift test
+
+      - name: Run packaging contract tests
+        run: Scripts/Tests/package-macos-config-test.sh
+
+      - name: Run Sparkle release tool tests
+        run: Scripts/Tests/sparkle-release-tools-test.sh
+
+      - name: Run GitHub release preparation tests
+        run: Scripts/Tests/prepare-github-release-test.sh
+
+      - name: Run effective build number tests
+        run: Scripts/Tests/determine-effective-build-number-test.sh
+
+      - name: Run Sparkle release state tests
+        run: Scripts/Tests/check-sparkle-release-state-test.sh
+
+      - name: Run release workflow contract tests
+        run: Scripts/Tests/release-workflow-config-test.sh
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          DEVELOPER_ID_APPLICATION: '-'
+          REQUIRE_UPDATE_CONFIG: "1"
+          SPARKLE_FEED_URL: ${{ vars.SPARKLE_FEED_URL }}
+          SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
+        run: Scripts/package-macos.sh
+
+      - name: Install pinned Sparkle release tools
+        env:
+          SPARKLE_VERSION: "2.9.2"
+          SPARKLE_ARCHIVE_SHA256: "1cb340cbbef04c6c0d162078610c25e2221031d794a3449d89f2f56f4df77c95"
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/Sparkle-$SPARKLE_VERSION.tar.xz"
+          tools="$RUNNER_TEMP/Sparkle-$SPARKLE_VERSION"
+          curl --fail --location --silent --show-error \
+            "https://github.com/sparkle-project/Sparkle/releases/download/2.9.2/Sparkle-2.9.2.tar.xz" \
+            --output "$archive"
+          printf '%s  %s\n' "$SPARKLE_ARCHIVE_SHA256" "$archive" | shasum -a 256 --check
+          mkdir -p "$tools"
+          tar -xJf "$archive" -C "$tools"
+          [[ -x "$tools/bin/generate_appcast" ]]
+          [[ -x "$tools/bin/sign_update" ]]
+          printf 'generate_appcast=%s\n' "$tools/bin/generate_appcast" >>"$GITHUB_ENV"
+          printf 'sign_update=%s\n' "$tools/bin/sign_update" >>"$GITHUB_ENV"
+
+      - name: Create or resume GitHub release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DMG_PATH: dist/Luma-Translator-${{ steps.version.outputs.version }}.dmg
+          RELEASE_NOTES_PATH: docs/releases/${{ steps.version.outputs.version }}.md
+        shell: bash
+        run: Scripts/prepare-github-release.sh
+
+      - name: Restore app from published DMG
+        if: steps.release.outputs.release_state == 'published'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg="dist/Luma-Translator-$VERSION.dmg"
+          mount_point="$RUNNER_TEMP/published-release-dmg"
+          restored_app="$RUNNER_TEMP/Luma Translator.app"
+          mkdir -p "$mount_point"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount_point" "$dmg" >/dev/null
+          cleanup() {
+            hdiutil detach "$mount_point" >/dev/null || true
+          }
+          trap cleanup EXIT
+          [[ -d "$mount_point/Luma Translator.app" ]]
+          rm -rf "$restored_app"
+          ditto "$mount_point/Luma Translator.app" "$restored_app"
+          cleanup
+          trap - EXIT
+          rm -rf "dist/Luma Translator.app"
+          mv "$restored_app" "dist/Luma Translator.app"
+
+      - name: Determine effective build number
+        id: effective_build
+        env:
+          RELEASE_STATE: ${{ steps.release.outputs.release_state }}
+          CURRENT_BUILD_NUMBER: ${{ github.run_number }}
+          APP_PATH: dist/Luma Translator.app
+        run: Scripts/determine-effective-build-number.sh
+
+      - name: Download existing appcast
+        env:
+          SPARKLE_FEED_URL: ${{ vars.SPARKLE_FEED_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/appcast"
+          existing="$RUNNER_TEMP/appcast/existing.xml"
+          status="$(curl --location --silent --show-error \
+            --output "$existing" --write-out '%{http_code}' "$SPARKLE_FEED_URL")"
+          case "$status" in
+            200)
+              xmllint --noout "$existing"
+              printf 'existing_appcast=%s\n' "$existing" >>"$GITHUB_ENV"
+              ;;
+            404)
+              rm -f "$existing"
+              printf 'No existing appcast; generating the first feed.\n'
+              ;;
+            *)
+              printf 'Could not download existing appcast (HTTP %s).\n' "$status" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Check release version and existing feed state
+        env:
+          APP_PATH: dist/Luma Translator.app
+          DMG_PATH: dist/Luma-Translator-${{ steps.version.outputs.version }}.dmg
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.effective_build.outputs.effective_build_number }}
+          RELEASE_STATE: ${{ steps.release.outputs.release_state }}
+          EXPECTED_ASSET_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Luma-Translator-${{ steps.version.outputs.version }}.dmg
+          EXISTING_APPCAST_PATH: ${{ env.existing_appcast }}
+          SIGN_UPDATE_PATH: ${{ env.sign_update }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: Scripts/check-sparkle-release-state.sh
+
+      - name: Generate candidate appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DMG_PATH: dist/Luma-Translator-${{ steps.version.outputs.version }}.dmg
+          DOWNLOAD_URL_PREFIX: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/
+          RELEASE_NOTES_URL_PREFIX: ${{ vars.SPARKLE_PAGES_BASE_URL }}/
+          GENERATE_APPCAST_PATH: ${{ env.generate_appcast }}
+          BUILD_NUMBER: ${{ steps.effective_build.outputs.effective_build_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          private_key="$SPARKLE_PRIVATE_KEY"
+          unset SPARKLE_PRIVATE_KEY
+          generator="$GENERATE_APPCAST_PATH"
+          unset GENERATE_APPCAST_PATH
+          args=(
+            "DMG_PATH=$DMG_PATH"
+            "RELEASE_NOTES_PATH=docs/releases/$VERSION.md"
+            "DOWNLOAD_URL_PREFIX=$DOWNLOAD_URL_PREFIX"
+            "RELEASE_NOTES_URL_PREFIX=$RELEASE_NOTES_URL_PREFIX"
+            "GENERATE_APPCAST_PATH=$generator"
+            "SPARKLE_PRIVATE_KEY=$private_key"
+          )
+          if [[ -n "${existing_appcast:-}" ]]; then
+            args+=("EXISTING_APPCAST_PATH=$existing_appcast")
+          fi
+          env "${args[@]}" Scripts/generate-sparkle-appcast.sh
+          unset private_key
+
+      - name: Preserve release notes for retained appcast entries
+        env:
+          SPARKLE_PAGES_BASE_URL: ${{ vars.SPARKLE_PAGES_BASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes_urls="$RUNNER_TEMP/appcast/release-notes-urls.txt"
+          ruby -rrexml/document -e '
+            document = REXML::Document.new(File.read(ARGV.fetch(0)))
+            document.elements.each("//*") do |element|
+              puts element.text.to_s.strip if element.name == "releaseNotesLink"
+            end
+          ' dist/appcast/appcast.xml >"$notes_urls"
+          while IFS= read -r url; do
+            [[ -n "$url" ]] || continue
+            [[ "$url" == "$SPARKLE_PAGES_BASE_URL/"* ]] || {
+              printf 'Unexpected release-notes URL in appcast: %s\n' "$url" >&2
+              exit 1
+            }
+            filename="${url##*/}"
+            [[ "$filename" == *.md && "$filename" != */* ]] || {
+              printf 'Unsafe release-notes filename: %s\n' "$filename" >&2
+              exit 1
+            }
+            if [[ ! -f "dist/appcast/$filename" ]]; then
+              curl --fail --location --silent --show-error \
+                "$url" --output "dist/appcast/$filename"
+            fi
+          done <"$notes_urls"
+
+      - name: Validate candidate appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+          EXPECTED_BUILD_NUMBER: ${{ steps.effective_build.outputs.effective_build_number }}
+          SIGN_UPDATE_PATH: ${{ env.sign_update }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          private_key="$SPARKLE_PRIVATE_KEY"
+          unset SPARKLE_PRIVATE_KEY
+          validator="$SIGN_UPDATE_PATH"
+          unset SIGN_UPDATE_PATH
+          env \
+            APP_PATH="dist/Luma Translator.app" \
+            APPCAST_PATH="dist/appcast/appcast.xml" \
+            DMG_PATH="dist/Luma-Translator-$VERSION.dmg" \
+            SIGN_UPDATE_PATH="$validator" \
+            EXPECTED_BUILD_NUMBER="$EXPECTED_BUILD_NUMBER" \
+            SPARKLE_PRIVATE_KEY="$private_key" \
+            Scripts/validate-sparkle-release.sh
+          unset private_key
+
+      - name: Publish release
+        if: steps.release.outputs.release_state != 'published'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+      - name: Verify public release asset
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          local_dmg="dist/Luma-Translator-$VERSION.dmg"
+          public_dmg="$RUNNER_TEMP/Luma-Translator-$VERSION.dmg"
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Luma-Translator-$VERSION.dmg" \
+            --output "$public_dmg"
+          [[ "$(shasum -a 256 "$local_dmg" | cut -d' ' -f1)" == \
+             "$(shasum -a 256 "$public_dmg" | cut -d' ' -f1)" ]]
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/appcast
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify deployed appcast
+        env:
+          SPARKLE_FEED_URL: ${{ vars.SPARKLE_FEED_URL }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          SIGN_UPDATE_PATH: ${{ env.sign_update }}
+          VERSION: ${{ steps.version.outputs.version }}
+          EXPECTED_BUILD_NUMBER: ${{ steps.effective_build.outputs.effective_build_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          private_key="$SPARKLE_PRIVATE_KEY"
+          unset SPARKLE_PRIVATE_KEY
+          validator="$SIGN_UPDATE_PATH"
+          unset SIGN_UPDATE_PATH
+          public_appcast="$RUNNER_TEMP/deployed-appcast.xml"
+          public_dmg="$RUNNER_TEMP/deployed-Luma-Translator-$VERSION.dmg"
+
+          deployed_build=""
+          for attempt in {1..12}; do
+            if curl --fail --location --silent --show-error \
+              "$SPARKLE_FEED_URL" --output "$public_appcast"; then
+              xmllint --noout "$public_appcast"
+              deployed_build="$(xmllint --xpath \
+                'string(/*[local-name()="rss"]/*[local-name()="channel"]/*[local-name()="item"][1]/*[local-name()="version"])' \
+                "$public_appcast")"
+            else
+              deployed_build="unavailable"
+            fi
+            [[ "$deployed_build" == "$EXPECTED_BUILD_NUMBER" ]] && break
+            [[ "$attempt" -lt 12 ]] && sleep 5
+          done
+          [[ "$deployed_build" == "$EXPECTED_BUILD_NUMBER" ]] || {
+            printf 'Deployed appcast build %s does not match build %s.\n' \
+              "$deployed_build" "$EXPECTED_BUILD_NUMBER" >&2
+            exit 1
+          }
+
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Luma-Translator-$VERSION.dmg" \
+            --output "$public_dmg"
+          env \
+            APP_PATH="dist/Luma Translator.app" \
+            APPCAST_PATH="$public_appcast" \
+            DMG_PATH="$public_dmg" \
+            SIGN_UPDATE_PATH="$validator" \
+            EXPECTED_BUILD_NUMBER="$EXPECTED_BUILD_NUMBER" \
+            SPARKLE_PRIVATE_KEY="$private_key" \
+            Scripts/validate-sparkle-release.sh
+          unset private_key

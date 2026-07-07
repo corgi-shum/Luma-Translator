@@ -1,0 +1,14 @@
+"settings.about.automaticChecks" = "自动检查更新";
+"settings.about.automaticChecks.description" = "定期在后台检查新版本。";
+"settings.about.checkNow" = "检查更新…";
+"settings.about.feedback" = "反馈";
+"settings.about.feedback.description" = "报告问题或提出改进建议。";
+"settings.about.github" = "GitHub";
+"settings.about.github.description" = "查看源代码和发布版本。";
+"settings.about.installedVersion" = "版本 %1$@ (%2$@)";
+"settings.about.links" = "链接";
+"settings.about.open" = "打开";
+"settings.about.title" = "关于";
+"settings.about.updates" = "更新";
+"settings.about.updatesUnavailable" = "此构建版本不支持检查更新。";
+"settings.about.versionBuild" = "版本 %1$@ (%2$@)";

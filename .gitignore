@@ -1,0 +1,23 @@
+# SPM build artifacts
+.build/
+
+# Release packaging artifacts
+dist/
+.packaging-build/
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store
+
+# Superpowers brainstorming companion artifacts
+.superpowers/
+.worktrees/
+
+# Local Codex/dev planning artifacts
+.codex/
+docs/superpowers/

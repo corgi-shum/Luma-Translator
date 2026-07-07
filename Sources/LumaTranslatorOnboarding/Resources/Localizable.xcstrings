@@ -1,0 +1,216 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "onboarding.productName" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator" } }
+      }
+    },
+    "onboarding.window.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set Up Luma Translator" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置 Luma Translator" } }
+      }
+    },
+    "onboarding.step.welcome" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Welcome" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "欢迎" } }
+      }
+    },
+    "onboarding.step.accessibility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "辅助功能" } }
+      }
+    },
+    "onboarding.step.workflow" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "How to Translate" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "如何翻译" } }
+      }
+    },
+    "onboarding.step.ready" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ready" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "准备就绪" } }
+      }
+    },
+    "onboarding.step.status.current" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "current step" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前步骤" } }
+      }
+    },
+    "onboarding.step.status.completed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "completed" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已完成" } }
+      }
+    },
+    "onboarding.welcome.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Welcome to Luma Translator" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "欢迎使用 Luma Translator" } }
+      }
+    },
+    "onboarding.welcome.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator lives in the menu bar. Select text in any app and press the global shortcut to translate it." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator 常驻菜单栏。在任意应用中选择文本并按下全局快捷键即可翻译。" } }
+      }
+    },
+    "onboarding.welcome.duration" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Setup takes about one minute." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置大约需要一分钟。" } }
+      }
+    },
+    "onboarding.accessibility.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Allow Accessibility Access" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "允许辅助功能访问" } }
+      }
+    },
+    "onboarding.accessibility.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator needs Accessibility access to detect selected text and respond to your translation shortcut." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator 需要辅助功能权限，才能识别所选文本并响应翻译快捷键。" } }
+      }
+    },
+    "onboarding.accessibility.path.systemSettings" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统设置" } }
+      }
+    },
+    "onboarding.accessibility.path.privacy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy & Security" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐私与安全性" } }
+      }
+    },
+    "onboarding.accessibility.path.accessibility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "辅助功能" } }
+      }
+    },
+    "onboarding.accessibility.status.required" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Access required" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "需要授权" } }
+      }
+    },
+    "onboarding.accessibility.status.waiting" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Waiting for access" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在等待授权" } }
+      }
+    },
+    "onboarding.accessibility.status.granted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Access granted" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已授权" } }
+      }
+    },
+    "onboarding.accessibility.error.openFailed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System Settings could not be opened." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法打开系统设置。" } }
+      }
+    },
+    "onboarding.accessibility.openSettings" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open System Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开系统设置" } }
+      }
+    },
+    "onboarding.accessibility.retry" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试" } }
+      }
+    },
+    "onboarding.workflow.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Translate in Three Steps" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "三步完成翻译" } }
+      }
+    },
+    "onboarding.workflow.select" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Select text in any supported app." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在支持的应用中选择文本。" } }
+      }
+    },
+    "onboarding.workflow.translate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Press the translation shortcut." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按下翻译快捷键。" } }
+      }
+    },
+    "onboarding.workflow.result" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Read the result in the translation panel." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在翻译面板中查看结果。" } }
+      }
+    },
+    "onboarding.workflow.showHide" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show or hide the translation window" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示或隐藏翻译窗口" } }
+      }
+    },
+    "onboarding.workflow.retranslate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Translate again" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重新翻译" } }
+      }
+    },
+    "onboarding.ready.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator Is Ready" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator 已准备就绪" } }
+      }
+    },
+    "onboarding.ready.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Luma Translator stays available from the menu bar whenever you need it." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "需要时，可随时从菜单栏使用 Luma Translator。" } }
+      }
+    },
+    "onboarding.ready.modelWarning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your current model needs an API key before it can translate." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前模型需要 API 密钥才能翻译。" } }
+      }
+    },
+    "onboarding.action.back" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Back" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "返回" } }
+      }
+    },
+    "onboarding.action.continue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续" } }
+      }
+    },
+    "onboarding.action.start" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Using" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始使用" } }
+      }
+    },
+    "onboarding.action.configureModels" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Configure Translation Model" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置翻译模型" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
