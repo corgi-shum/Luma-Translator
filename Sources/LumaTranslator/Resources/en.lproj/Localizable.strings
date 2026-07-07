@@ -1,0 +1,14 @@
+"settings.about.automaticChecks" = "Check for updates automatically";
+"settings.about.automaticChecks.description" = "Periodically check for new versions in the background.";
+"settings.about.checkNow" = "Check for Updates…";
+"settings.about.feedback" = "Feedback";
+"settings.about.feedback.description" = "Report a problem or suggest an improvement.";
+"settings.about.github" = "GitHub";
+"settings.about.github.description" = "View source code and releases.";
+"settings.about.installedVersion" = "Version %1$@ (%2$@)";
+"settings.about.links" = "Links";
+"settings.about.open" = "Open";
+"settings.about.title" = "About";
+"settings.about.updates" = "Updates";
+"settings.about.updatesUnavailable" = "Update checking is unavailable in this build.";
+"settings.about.versionBuild" = "Version %1$@ (%2$@)";
